@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: ms-avaliadorcredito
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    username: guest
+    password: guest
+
+server:
+  port: 0
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://ms-eureka:8761/eureka/
+  instance:
+    prefer-ip-address: true # <--- ISSO AQUI VAI SALVAR A PÁTRIA!
+    instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
+mq:
+  queues:
+    emissao-cartoes: emissao-cartoes

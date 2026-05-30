@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: ms-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+#  security:
+#    oauth2:
+#      resourceserver:
+#        jwt:
+#          jwk-set-uri: http://ms-keycloak:8080/realms/msrealm/protocol/openid-connect/certs
+#          #issuer-uri: http://ms-keycloak:8080/realms/msrealm
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      defaultZone: http://ms-eureka:8761/eureka/
