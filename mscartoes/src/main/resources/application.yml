@@ -6,7 +6,10 @@ spring:
     port: 5672
     username: guest
     password: guest
-
+    listener:
+      simple:
+        # 🌟 A mágica está aqui! Impede o Spring de quebrar se a fila não existir no boot
+        missing-queues-fatal: false
 server:
   port: 0
 

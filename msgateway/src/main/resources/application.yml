@@ -6,12 +6,12 @@ spring:
       discovery:
         locator:
           enabled: true
-#  security:
-#    oauth2:
-#      resourceserver:
-#        jwt:
-#          jwk-set-uri: http://ms-keycloak:8080/realms/msrealm/protocol/openid-connect/certs
-#          #issuer-uri: http://ms-keycloak:8080/realms/msrealm
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://ms-keycloak:8080/realms/msrealm/protocol/openid-connect/certs
+          issuer-uri: http://ms-keycloak:8080/realms/msrealm
 
 server:
   port: 8080
