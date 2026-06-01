@@ -1,0 +1,105 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    # ... configurações do rabbitmq
+    container_name: ms-rabbitmq
+    ports:
+      - "5672:5672"   # Porta do protocolo AMQP (mensagens)
+      - "15672:15672" # Porta do painel administrativo (Web)  
+    networks:
+      - msnetwork
+
+  rabbitmq-setup:
+      image: curlimages/curl:latest
+      container_name: ms-rabbitmq-setup
+      networks:
+        - msnetwork
+      depends_on:
+        - rabbitmq
+      entrypoint: >
+        sh -c "sleep 15;
+              curl -i -u guest:guest -H 'content-type:application/json' \
+              -XPUT http://rabbitmq:15672/api/queues/%2f/emissao-cartoes \
+              -d '{\"durable\":true}'"
+
+  ms-keycloak:
+    image: quay.io/keycloak/keycloak:24.0.0
+    container_name: ms-keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "8081:8080"
+    networks:
+      - msnetwork
+
+  # O SEU MICROSSERVIÇO ENTRANDO NO JOGO:
+  ms-eureka:
+    build:
+      context: ./eurekaserver # Caminho para a pasta onde está o seu Dockerfile
+    networks:
+      - msnetwork
+    container_name: ms-eureka
+    ports:
+      - "8761:8761"
+
+
+  ms-gateway:
+    build:
+      context: ./msgateway # Caminho para a pasta onde está o seu Dockerfile
+    container_name: ms-gateway
+    ports:
+      - "8080:8080"
+    networks:
+      - msnetwork
+    depends_on:
+      ms-eureka:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+      ms-keycloak:
+        condition: service_started
+      ms-clientes:
+        condition: service_started
+      ms-cartoes:
+        condition: service_started
+      ms-avaliadorcredito:
+        condition: service_started
+
+  ms-clientes:
+    build:
+      context: ./msclientes # Caminho para a pasta onde está o seu Dockerfile
+    container_name: ms-clientes
+    networks:
+      - msnetwork
+    depends_on:
+      - ms-eureka
+      - rabbitmq # O Compose só sobe o seu serviço DEPOIS que o RabbitMQ estiver de pé!
+
+  ms-cartoes:
+    build:
+      context: ./mscartoes # Caminho para a pasta onde está o seu Dockerfile
+    container_name: ms-cartoes
+    networks:
+      - msnetwork
+    depends_on:
+      - ms-eureka
+      - rabbitmq # O Compose só sobe o seu serviço DEPOIS que o RabbitMQ estiver de pé!
+      - rabbitmq-setup
+
+  ms-avaliadorcredito:
+    build:
+      context: ./msavaliadorcredito # Caminho para a pasta onde está o seu Dockerfile
+    container_name: ms-avaliadorcredito
+    networks:
+      - msnetwork
+    depends_on:
+      - ms-eureka
+      - rabbitmq # O Compose só sobe o seu serviço DEPOIS que o RabbitMQ estiver de pé!
+
+# 🌟 O que faltava: Declarar a rede para o Compose criá-la sozinho!
+networks:
+  msnetwork:
+    driver: bridge
+    name: msnetwork
