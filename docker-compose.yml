@@ -27,10 +27,12 @@ services:
     container_name: ms-keycloak
     command: start-dev --import-realm
     environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      #KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      #KC_BOOTSTRAP_ADMIN_PASSWORD: admin
     ports:
-      - "8081:8080"
+      - "8585:8080"
     networks:
       - msnetwork
 

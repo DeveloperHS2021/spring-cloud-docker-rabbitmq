@@ -8,7 +8,7 @@ server:
 eureka:
   client:
     service-url:
-      defaultZone: http://ms-eureka:8761/eureka/
+      defaultZone: http://admin:admin@ms-eureka:8761/eureka/
   instance:
     prefer-ip-address: true # <--- ISSO AQUI VAI SALVAR A PÁTRIA!
     instance-id: ${spring.application.name}:${random.value}
